@@ -33,7 +33,6 @@ export function startupPanel(
   projectRoot: string,
   threadId: string,
   worker: string,
-  authInfo?: { email: string; plan: string } | null,
   threadName?: string,
   workerModelOverride?: string,
 ): string {
@@ -56,9 +55,6 @@ export function startupPanel(
     `  ${DIM}Worker: @worker → @${worker}${workerModelOverride ? ` (${workerModelOverride})` : models[worker] ? ` (${models[worker]})` : ''}${RESET}`,
     `  ${DIM}Directory: ${dirDisplay}${RESET}`,
     `  ${DIM}Thread: ${threadName ? `${threadName} (${threadId.slice(0, 8)}…)` : threadId}${RESET}`,
-    authInfo
-      ? `  ${DIM}Account: ${authInfo.email} (${authInfo.plan})${RESET}`
-      : `  ${DIM}Account: free · /login to sign in${RESET}`,
   ];
 
   const separator = `${FIXY_COLOR}${'─'.repeat(cols)}${RESET}`;

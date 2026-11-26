@@ -49,30 +49,7 @@ export type { DisagreementResult } from './disagreement.js';
 export type { FixySettings } from './settings.js';
 export { defaultSettings, loadSettings, saveSettings } from './settings.js';
 
-export { settingsPath, authPath } from './paths.js';
-
-export type { FixyAuth, DeviceCodeResponse, PollResult } from './auth.js';
-export {
-  loadAuth,
-  saveAuth,
-  clearAuth,
-  isAuthExpired,
-  requestDeviceCode,
-  pollDeviceAuth,
-  runDeviceAuthFlow,
-} from './auth.js';
-
-export {
-  fetchProfile,
-  registerSession,
-  heartbeat,
-  deleteSession,
-  listSessions,
-  fetchPlans,
-  fetchUsage,
-  fetchProviderModels,
-} from './api.js';
-export type { CodeProfile, CodeSession, CodePlan, ProviderModels } from './api.js';
+export { settingsPath } from './paths.js';
 
 export type { IssueSeverity, CodeIssue, ReviewResult, ReviewLoopConfig, ReviewLoopResult } from './review.js';
 export {

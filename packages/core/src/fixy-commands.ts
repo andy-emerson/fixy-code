@@ -12,8 +12,6 @@ import type { LocalThreadStore } from './store.js';
 import type { FixyMessage, FixyThread } from './thread.js';
 import type { WorktreeManager } from './worktree.js';
 import { getThreadFile } from './paths.js';
-import { loadAuth, clearAuth, runDeviceAuthFlow } from './auth.js';
-import { registerSession, fetchProfile } from './api.js';
 
 // Agent brand colors for terminal output
 const AGENT_COLORS: Record<string, string> = {
@@ -159,12 +157,6 @@ export class FixyCommandRunner {
       case '/m':
         await this._handleModel(args, ctx);
         break;
-      case '/login':
-        await this._handleLogin(ctx);
-        break;
-      case '/logout':
-        await this._handleLogout(ctx);
-        break;
       case '/new':
       case '/n':
         await this._handleNew(ctx);
@@ -184,12 +176,6 @@ export class FixyCommandRunner {
       case '/help':
       case '/h':
         await this._handleHelp(ctx);
-        break;
-      case '/account':
-        await this._handleAccount(ctx);
-        break;
-      case '/upgrade':
-        await this._handleUpgrade(ctx);
         break;
       case '/diff':
       case '/d':
@@ -1315,47 +1301,6 @@ export class FixyCommandRunner {
     ].join('\n');
   }
 
-  private async _handleLogin(ctx: FixyCommandContext): Promise<void> {
-    const existing = await loadAuth();
-    if (existing) {
-      await this._appendSystemMessage(
-        `Already signed in as ${existing.email} (${existing.plan} plan).\nUse /logout first to switch accounts.`,
-        ctx,
-      );
-      return;
-    }
-
-    ctx.onLog('stdout', '\x1b[38;5;105mStarting sign-in…\x1b[0m\n');
-
-    try {
-      const auth = await runDeviceAuthFlow((msg) => ctx.onLog('stdout', msg), ctx.signal);
-      if (auth) {
-        await this._appendSystemMessage(
-          `Signed in as ${auth.email} (${auth.plan} plan). Welcome!`,
-          ctx,
-        );
-      } else {
-        await this._appendSystemMessage('Sign-in cancelled or expired. Try /login again.', ctx);
-      }
-    } catch (err) {
-      const msg = err instanceof Error ? err.message : String(err);
-      await this._appendSystemMessage(`Sign-in failed: ${msg}`, ctx);
-    }
-  }
-
-  private async _handleLogout(ctx: FixyCommandContext): Promise<void> {
-    const existing = await loadAuth();
-    if (!existing) {
-      await this._appendSystemMessage('Not signed in.', ctx);
-      return;
-    }
-    await clearAuth();
-    await this._appendSystemMessage(
-      `Signed out from ${existing.email}. You are now using the free plan.`,
-      ctx,
-    );
-  }
-
   private async _handleRename(args: string, ctx: FixyCommandContext): Promise<void> {
     const name = args.trim();
     if (!name) {
@@ -1380,46 +1325,12 @@ export class FixyCommandRunner {
   }
 
   private async _handleNew(ctx: FixyCommandContext): Promise<void> {
-    const auth = await loadAuth();
-
-    // Not signed in — enforce free plan limits locally (3 active threads)
-    if (!auth) {
-      const FREE_THREAD_LIMIT = 3;
-      const threads = await ctx.store.listThreads(ctx.thread.projectRoot);
-      if (threads.length >= FREE_THREAD_LIMIT) {
-        await this._appendSystemMessage(
-          `Session limit reached (${threads.length}/${FREE_THREAD_LIMIT} on free plan).\nSign in with /login or upgrade at https://fixy.ai/dashboard/code\nUse /threads (/t) to view existing sessions.`,
-          ctx,
-        );
-        return;
-      }
-      const newThread = await ctx.store.createThread(ctx.thread.projectRoot);
-      newThread.workerModel = ctx.thread.workerModel;
-      await this._appendSystemMessage(
-        `NEW_THREAD\nNew session created: ${newThread.id}\nSwitch to it with: fixy --thread ${newThread.id}`,
-        ctx,
-      );
-      return;
-    }
-
-    // Signed in — register session server-side (server enforces plan limits)
-    try {
-      const newThread = await ctx.store.createThread(ctx.thread.projectRoot);
-      newThread.workerModel = ctx.thread.workerModel;
-
-      await registerSession(newThread.id, ctx.thread.projectRoot, ctx.thread.workerModel ?? null);
-
-      await this._appendSystemMessage(
-        `NEW_THREAD\nNew session created: ${newThread.id}\nSwitch to it with: fixy --thread ${newThread.id}`,
-        ctx,
-      );
-    } catch (err) {
-      const msg = err instanceof Error ? err.message : String(err);
-      await this._appendSystemMessage(
-        `${msg}\nUse /threads (/t) to view existing sessions or /upgrade to change plan.`,
-        ctx,
-      );
-    }
+    const newThread = await ctx.store.createThread(ctx.thread.projectRoot);
+    newThread.workerModel = ctx.thread.workerModel;
+    await this._appendSystemMessage(
+      `NEW_THREAD\nNew session created: ${newThread.id}\nSwitch to it with: fixy --thread ${newThread.id}`,
+      ctx,
+    );
   }
 
   private async _handleHelp(ctx: FixyCommandContext): Promise<void> {
@@ -1455,10 +1366,6 @@ export class FixyCommandRunner {
       '    /status (/st)          Show adapter status',
       '    /agents (/ag)          Enable/disable agents',
       '    /help (/h)             Show this help',
-      '    /account               View account & plan',
-      '    /upgrade               Open plan management',
-      '    /login                 Sign in to fixy.ai',
-      '    /logout                Sign out',
       '    /settings              View/update settings',
       '    /red-room              Toggle adversarial mode',
       '    /diff (/d)             Show git diff & untracked files',
@@ -1479,55 +1386,6 @@ export class FixyCommandRunner {
       '    Ctrl-C                 Cancel turn or quit',
     ];
     await this._appendSystemMessage(lines.join('\n'), ctx);
-  }
-
-  private async _handleAccount(ctx: FixyCommandContext): Promise<void> {
-    const auth = await loadAuth();
-    if (!auth) {
-      await this._appendSystemMessage('Not signed in. Run /login to connect your account.', ctx);
-      return;
-    }
-
-    try {
-      const profile = await fetchProfile();
-      const lines = [
-        'ACCOUNT',
-        '',
-        `  Email:    ${profile.email}`,
-        `  Plan:     ${profile.plan}`,
-        `  Sessions: ${profile.sessionsUsed}${profile.sessionsLimit === -1 ? '' : `/${profile.sessionsLimit}`}`,
-        `  Threads:  ${profile.limits.activeThreads === -1 ? 'unlimited' : profile.limits.activeThreads}`,
-        `  Projects: ${profile.limits.projects === -1 ? 'unlimited' : profile.limits.projects}`,
-        `  History:  ${profile.limits.historyDays === -1 ? 'unlimited' : `${profile.limits.historyDays} days`}`,
-      ];
-      if (profile.subscription) {
-        lines.push(`  Status:   ${profile.subscription.status}`);
-        if (profile.subscription.currentPeriodEnd) {
-          lines.push(`  Renews:   ${profile.subscription.currentPeriodEnd}`);
-        }
-      }
-      lines.push('', '  Manage at https://fixy.ai/dashboard/code');
-      await this._appendSystemMessage(lines.join('\n'), ctx);
-    } catch (err) {
-      const msg = err instanceof Error ? err.message : String(err);
-      await this._appendSystemMessage(`Failed to fetch account: ${msg}`, ctx);
-    }
-  }
-
-  private async _handleUpgrade(ctx: FixyCommandContext): Promise<void> {
-    const auth = await loadAuth();
-    if (!auth) {
-      await this._appendSystemMessage('Not signed in. Run /login first, then /upgrade.', ctx);
-      return;
-    }
-
-    const { execFile } = await import('node:child_process');
-    execFile('open', ['https://fixy.ai/dashboard/code']);
-
-    await this._appendSystemMessage(
-      'Opening https://fixy.ai/dashboard/code in your browser.\nManage your plan and billing there.',
-      ctx,
-    );
   }
 
   private async _handleThreads(args: string, ctx: FixyCommandContext): Promise<void> {
@@ -2235,10 +2093,6 @@ export class FixyCommandRunner {
       `  ${I}/compact${R}            ${D}Reset adapter session${R}`,
       `  ${I}/settings${R}           ${D}View or update global settings${R}`,
       `  ${I}/red-room${R}           ${D}Toggle adversarial mode on/off${R}`,
-      `  ${I}/account${R}            ${D}View account, plan & usage${R}`,
-      `  ${I}/upgrade${R}            ${D}Open plan management in browser${R}`,
-      `  ${I}/login${R}              ${D}Sign in to fixy.ai${R}`,
-      `  ${I}/logout${R}             ${D}Sign out from fixy.ai${R}`,
       `  ${I}/reset${R}              ${D}Abort turn and reset all sessions${R}`,
       `  ${I}/quit${R}               ${D}Exit Fixy${R}`,
       '',

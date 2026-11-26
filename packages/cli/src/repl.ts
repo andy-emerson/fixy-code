@@ -7,7 +7,7 @@ import type {
   TurnResult,
   WorktreeManager,
 } from '@fixy/core';
-import { loadSettings, saveSettings, loadAuth, heartbeat, toggleThinking, isThinkingVisible, initThinkingFlag } from '@fixy/core';
+import { loadSettings, saveSettings, toggleThinking, isThinkingVisible, initThinkingFlag } from '@fixy/core';
 import { PROMPT, createSpinner } from './format.js';
 
 // ── ANSI color constants for output styling ──
@@ -112,10 +112,6 @@ const SLASH_MENU: Array<{ name: string; desc: string }> = [
   { name: '/fork', desc: 'Fork current session (/fk)' },
   { name: '/help', desc: 'Show all commands & usage (/h)' },
   { name: '/status', desc: 'Show adapter status (/st)' },
-  { name: '/account', desc: 'View account, plan & usage' },
-  { name: '/upgrade', desc: 'Open plan management in browser' },
-  { name: '/login', desc: 'Sign in to fixy.ai' },
-  { name: '/logout', desc: 'Sign out from fixy.ai' },
   { name: '/settings', desc: 'View or update global settings' },
   { name: '/red-room', desc: 'Toggle adversarial mode on/off' },
   { name: '/review', desc: 'Review code changes with all agents (/rv)' },
@@ -410,22 +406,6 @@ export async function startRepl(params: ReplParams): Promise<void> {
     });
   }
   // ──────────────────────────────────────────────────────────────────────────
-
-  // Start heartbeat interval (only if signed in)
-  let heartbeatTimer: ReturnType<typeof setInterval> | null = null;
-  const authForHeartbeat = await loadAuth();
-  if (authForHeartbeat) {
-    heartbeatTimer = setInterval(
-      () => {
-        heartbeat(thread.id).catch(() => {});
-      },
-      5 * 60 * 1000,
-    );
-  }
-
-  process.on('exit', () => {
-    if (heartbeatTimer) clearInterval(heartbeatTimer);
-  });
 
   process.on('SIGINT', () => {
     if (turnActive && turnAbort) {

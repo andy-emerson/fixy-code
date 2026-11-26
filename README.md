@@ -4,8 +4,7 @@
 
 Fixy Code lets you talk to Claude, Codex, Gemini, and Grok in a single conversation — at the same time. Each agent reviews the others, challenges bad ideas, and helps you pick the best solution. You keep your existing subscriptions. Fixy Code just coordinates.
 
-> For the full product experience and web app, visit [fixy.ai](https://fixy.ai)
-> For Fixy Code documentation and updates, visit [fixy.ai/code](https://fixy.ai/code)
+> This is a local-only fork of [Fixy Code](https://github.com/fixy-ai/fixy-code) (MIT). It has no fixy.ai account, plan limits or self-updater, and adds Grok Build support.
 
 ---
 
@@ -223,10 +222,6 @@ The model applies to the adapter everywhere — both direct `@agent` calls and w
 ### Account
 
 ```
-/login                    — sign in to fixy.ai
-/logout                   — sign out
-/account                  — view plan and usage
-/upgrade                  — open plan management in browser
 ```
 
 ### Keyboard shortcuts
@@ -314,21 +309,6 @@ You can override any agent's flags for just the current conversation:
 ```
 
 These are not saved globally — they apply only to the current session.
-
----
-
-## Pricing
-
-| Plan | Price | What you get |
-|---|---|---|
-| **Free** | $0 | Full access on day one. After that: 3 active threads, 1 project, 30-day history, terminal only, no background automations, community support |
-| **Pro** | $10/user/month | Unlimited threads, unlimited projects, 90-day history, background automations, all clients (terminal + desktop + VS Code when built), email support |
-| **Team** | $20/workspace/month | Everything in Pro + up to 5 seats, shared workspaces, shared history, audit logs, admin controls, priority support |
-| **Business** | Custom | Everything in Team + unlimited seats, SSO, on-premise option, SLA, dedicated support, custom integrations |
-
-**Fixy never charges per @mention call, agent-to-agent turn, or adapter connection.** One task = one thread, however many agents it uses internally.
-
-For more information: [fixy.ai/code](https://fixy.ai/code)
 
 ---
 

@@ -98,18 +98,6 @@ class CodexAdapter implements FixyAdapter {
   }
 
   async listModels(): Promise<FixyModelInfo[]> {
-    // 1. Try fixy.ai dynamic model list (curated, always current)
-    try {
-      const { fetchProviderModels } = await import('@fixy/core');
-      const providers = await fetchProviderModels();
-      const codex = providers.find((p) => p.provider === 'codex');
-      if (codex && codex.models.length > 0) {
-        return codex.models.map((m) => ({ id: m.id, description: m.description }));
-      }
-    } catch {
-      /* fixy.ai unreachable — continue */
-    }
-
     // 2. Try OpenAI API directly
     const apiKey = process.env['OPENAI_API_KEY'];
     if (apiKey) {
