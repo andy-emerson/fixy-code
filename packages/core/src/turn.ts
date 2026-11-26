@@ -224,6 +224,15 @@ export class TurnController {
     await params.store.appendMessage(params.thread.id, params.thread.projectRoot, agentMsg);
 
     params.thread.agentSessions[agentId] = result.session;
+    // Persist it too: callers reload the thread from disk before each turn,
+    // so an in-memory-only session id would be lost and every turn would
+    // start a fresh agent conversation.
+    await params.store.setAgentSession(
+      params.thread.id,
+      params.thread.projectRoot,
+      agentId,
+      result.session,
+    );
 
     return result;
   }

@@ -108,6 +108,36 @@ describe('TurnController', () => {
 
   // -------------------------------------------------------------------------
 
+  it('remembers the agent session across turns, even after reloading the thread', async () => {
+    const received: Array<string | null> = [];
+    registry.unregister('claude');
+    registry.register(
+      createStubAdapter('claude', 'Claude', async (ctx) => {
+        received.push(ctx.session?.sessionId ?? null);
+        return {
+          exitCode: 0,
+          signal: null,
+          timedOut: false,
+          summary: 'ok',
+          session: { sessionId: 'sess-1', params: {} },
+          patches: [],
+          warnings: [],
+          errorMessage: null,
+        };
+      }),
+    );
+
+    await controller.runTurn(makeParams({ input: '@claude first' }));
+    // The REPL reloads the thread from disk before every turn.
+    const reloaded = await store.getThread(thread.id, thread.projectRoot);
+    await controller.runTurn(makeParams({ thread: reloaded, input: '@claude second' }));
+
+    expect(received).toEqual([null, 'sess-1']);
+    expect(reloaded.agentSessions['claude']).toEqual({ sessionId: 'sess-1', params: {} });
+  });
+
+  // -------------------------------------------------------------------------
+
   it('multi mention dispatches sequentially, second sees first response', async () => {
     const capturedMessages: typeof thread.messages = [];
 

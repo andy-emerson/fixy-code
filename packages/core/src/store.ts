@@ -5,6 +5,7 @@ import { join } from 'node:path';
 import { v7 as uuidv7 } from 'uuid';
 
 import type { FixyMessage, FixyThread } from './thread.js';
+import type { FixySession } from './adapter.js';
 import {
   computeProjectId,
   getFixyHome,
@@ -84,6 +85,27 @@ export class LocalThreadStore {
     const thread = await this.getThread(threadId, projectRoot);
 
     thread.messages.push(message);
+    thread.updatedAt = new Date().toISOString();
+
+    await this._writeAtomic(getThreadFile(projectRoot, threadId), thread);
+
+    return thread;
+  }
+
+  /**
+   * Stores (or clears) an adapter's resume state on a thread and persists it,
+   * so the next turn can continue the same agent conversation.
+   * Throws if the thread does not exist.
+   */
+  async setAgentSession(
+    threadId: string,
+    projectRoot: string,
+    agentId: string,
+    session: FixySession | null,
+  ): Promise<FixyThread> {
+    const thread = await this.getThread(threadId, projectRoot);
+
+    thread.agentSessions = { ...thread.agentSessions, [agentId]: session };
     thread.updatedAt = new Date().toISOString();
 
     await this._writeAtomic(getThreadFile(projectRoot, threadId), thread);
