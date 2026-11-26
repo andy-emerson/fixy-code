@@ -9,6 +9,7 @@ const FIXY_COLOR = '\x1b[38;5;105m';
 const COLORS: Record<string, string> = {
   claude: '\x1b[34m',
   codex: '\x1b[32m',
+  grok: '\x1b[37m',
   fixy: FIXY_COLOR,
   system: DIM,
 };

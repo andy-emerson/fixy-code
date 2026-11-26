@@ -155,6 +155,7 @@ const AGENT_COLORS: Record<string, string> = {
   claude: '\x1b[38;5;208m',
   codex: '\x1b[38;5;75m',
   gemini: '\x1b[38;5;141m',
+  grok: '\x1b[38;5;252m',
 };
 
 export async function runReviewLoop(

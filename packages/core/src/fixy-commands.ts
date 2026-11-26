@@ -20,6 +20,7 @@ const AGENT_COLORS: Record<string, string> = {
   claude: '\x1b[38;5;208m',  // orange — Anthropic brand
   codex: '\x1b[38;5;75m',    // light blue — OpenAI brand
   gemini: '\x1b[38;5;141m',  // purple — Google Gemini brand
+  grok: '\x1b[38;5;252m',    // light gray — xAI brand
 };
 const RESET = '\x1b[0m';
 
@@ -1043,6 +1044,8 @@ export class FixyCommandRunner {
           'default';
       } else if (adapter.id === 'gemini') {
         currentModel = settings.geminiModel || (await adapter.getActiveModel?.()) || 'default';
+      } else if (adapter.id === 'grok') {
+        currentModel = settings.grokModel || 'default';
       } else {
         currentModel = (await adapter.getActiveModel?.()) || 'default';
       }
@@ -1154,6 +1157,7 @@ export class FixyCommandRunner {
     if (adapterId === 'claude') currentModel = settings2.claudeModel;
     else if (adapterId === 'codex') currentModel = settings2.codexModel;
     else if (adapterId === 'gemini') currentModel = settings2.geminiModel;
+    else if (adapterId === 'grok') currentModel = settings2.grokModel;
     if (!currentModel) currentModel = (await adapter.getActiveModel?.()) ?? '';
 
     const lines: string[] = [`MODEL_SELECT @${adapterId}`];
@@ -1258,6 +1262,7 @@ export class FixyCommandRunner {
         if (selectedEffort) settings.codexEffort = selectedEffort;
       }
       if (adapterId === 'gemini' && selectedModel) settings.geminiModel = selectedModel;
+      if (adapterId === 'grok' && selectedModel) settings.grokModel = selectedModel;
       await saveSettings(settings);
 
       const descParts: string[] = [];
@@ -1429,6 +1434,7 @@ export class FixyCommandRunner {
       '    @claude <message>      Send to Claude',
       '    @codex <message>       Send to Codex',
       '    @gemini <message>      Send to Gemini',
+      '    @grok <message>        Send to Grok',
       '    @all <message>         All agents collaborate',
       '    <message>              Send to last-used agent',
       '',

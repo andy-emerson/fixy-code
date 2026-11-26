@@ -16,10 +16,12 @@ export interface FixySettings {
   claudeArgs: string;
   codexArgs: string;
   geminiArgs: string;
+  grokArgs: string;
   claudeModel: string;
   codexModel: string;
   codexEffort: string;
   geminiModel: string;
+  grokModel: string;
   agentTimeout: number;
   showThinking: boolean;
   workerModelOverride: string;
@@ -39,10 +41,12 @@ export const defaultSettings: FixySettings = {
   claudeArgs: '',
   codexArgs: '',
   geminiArgs: '',
+  grokArgs: '',
   claudeModel: '',
   codexModel: '',
   codexEffort: '',
   geminiModel: '',
+  grokModel: '',
   agentTimeout: 120,
   showThinking: true,
   workerModelOverride: '',

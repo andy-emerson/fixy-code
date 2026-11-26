@@ -8,6 +8,7 @@ import { LocalThreadStore, AdapterRegistry, TurnController, WorktreeManager, loa
 import { createClaudeAdapter } from '@fixy/claude-adapter';
 import { createCodexAdapter } from '@fixy/codex-adapter';
 import { createGeminiAdapter } from '@fixy/gemini-adapter';
+import { createGrokAdapter } from '@fixy/grok-adapter';
 import { startupPanel } from './format.js';
 import { startRepl } from './repl.js';
 
@@ -217,6 +218,7 @@ async function runOnboarding(registry: AdapterRegistry): Promise<void> {
     if (chosenWorker === 'claude') settings.claudeModel = chosenModel;
     else if (chosenWorker === 'codex') settings.codexModel = chosenModel;
     else if (chosenWorker === 'gemini') settings.geminiModel = chosenModel;
+    else if (chosenWorker === 'grok') settings.grokModel = chosenModel;
   }
   await saveSettings(settings);
 
@@ -256,6 +258,7 @@ async function main(): Promise<void> {
   registry.register(createClaudeAdapter());
   registry.register(createCodexAdapter());
   registry.register(createGeminiAdapter());
+  registry.register(createGrokAdapter());
 
   // Collect active model names from each adapter (best-effort, null if unavailable).
   // First-run onboarding: show wizard if settings.json doesn't exist yet.
@@ -272,6 +275,7 @@ async function main(): Promise<void> {
     claude: settings.claudeModel,
     codex: settings.codexModel,
     gemini: settings.geminiModel,
+    grok: settings.grokModel,
   };
   const modelEntries = await Promise.all(
     adapterList.map(async (a) => {

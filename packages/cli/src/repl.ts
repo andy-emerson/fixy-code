@@ -631,7 +631,8 @@ export async function startRepl(params: ReplParams): Promise<void> {
       const isFixyCommand = /^@fixy\s*\//.test(input);
       const isAllCommand = /@all\b/i.test(input) || /^@fixy\s+\/all\b/.test(input);
       // Detect if user explicitly typed @agent or used bare message (worker)
-      const explicitMention = input.match(/^@(claude|codex|gemini)\b/)?.[1] ?? null;
+      const mentioned = input.match(/^@([a-z][\w-]*)\b/)?.[1] ?? null;
+      const explicitMention = mentioned && registry.has(mentioned) ? mentioned : null;
       const isWorkerCall = !explicitMention && !isFixyCommand && !isAllCommand;
       if (isAllCommand) {
         spinner.start('@all');
@@ -657,6 +658,7 @@ export async function startRepl(params: ReplParams): Promise<void> {
                 claude: '\x1b[38;5;208m',  // orange
                 codex: '\x1b[38;5;75m',    // light blue
                 gemini: '\x1b[38;5;141m',  // purple
+                grok: '\x1b[38;5;252m',    // light gray
               };
               // Show @worker for bare messages, @agent for explicit mentions
               const label = isWorkerCall ? '@worker' : `@${agentId}`;

@@ -2,7 +2,7 @@
 
 **One terminal. Multiple AI coding agents. Working together.**
 
-Fixy Code lets you talk to Claude, Codex, and Gemini in a single conversation — at the same time. Each agent reviews the others, challenges bad ideas, and helps you pick the best solution. You keep your existing subscriptions. Fixy Code just coordinates.
+Fixy Code lets you talk to Claude, Codex, Gemini, and Grok in a single conversation — at the same time. Each agent reviews the others, challenges bad ideas, and helps you pick the best solution. You keep your existing subscriptions. Fixy Code just coordinates.
 
 > For the full product experience and web app, visit [fixy.ai](https://fixy.ai)
 > For Fixy Code documentation and updates, visit [fixy.ai/code](https://fixy.ai/code)
@@ -13,7 +13,7 @@ Fixy Code lets you talk to Claude, Codex, and Gemini in a single conversation �
 
 Every AI coding tool gives you one agent's opinion. That agent will confidently agree with your bad ideas, miss its own blind spots, and never tell you when it's wrong.
 
-Fixy Code fixes this by putting Claude (Anthropic), Codex (OpenAI), and Gemini (Google) in the same room. They were trained by different companies with different blind spots. Their disagreements are signal, not noise.
+Fixy Code fixes this by putting Claude (Anthropic), Codex (OpenAI), Gemini (Google), and Grok (xAI) in the same room. They were trained by different companies with different blind spots. Their disagreements are signal, not noise.
 
 ---
 
@@ -70,6 +70,7 @@ Before installing Fixy Code, make sure you have at least one of these installed 
 | Claude Code | `npm install -g @anthropic-ai/claude-code` | `claude` |
 | Codex CLI | `npm install -g @openai/codex` | `codex` |
 | Gemini CLI | `npm install -g @google/gemini-cli` | `gemini` |
+| Grok Build | `curl -fsSL https://x.ai/cli/install.sh \| bash` | `grok login` |
 
 You need Node.js 20 or higher. Works on macOS, Linux, and Windows.
 
@@ -128,6 +129,7 @@ npm uninstall -g @fixy/code
 @claude <message>         — send a message to Claude Code
 @codex <message>          — send a message to Codex CLI
 @gemini <message>         — send a message to Gemini CLI
+@grok <message>           — send a message to Grok Build
 @claude @codex <message>  — send to multiple agents at once
 <message>                 — send to your default worker (no @ needed)
 ```
@@ -177,6 +179,7 @@ Run shell commands directly with `!`:
 /model @claude            — change Claude's model
 /model @codex             — change Codex's model
 /model @gemini            — change Gemini's model
+/model @grok              — change Grok's model
 ```
 
 You can type a number from the list or a model name directly. Both aliases and full model IDs work:
@@ -291,9 +294,11 @@ Settings are stored in `~/.fixy/settings.json`. You can edit this file directly 
 | `claudeModel` | `""` | Model for Claude (e.g. `haiku`, `sonnet`, `opus`, or full ID) |
 | `codexModel` | `""` | Model for Codex (e.g. `gpt-5.4`) |
 | `geminiModel` | `""` | Model for Gemini (e.g. `gemini-3.1-pro-preview`) |
+| `grokModel` | `""` | Model for Grok (e.g. `grok-4.6`) |
 | `claudeArgs` | `""` | Extra CLI flags passed to Claude on every call |
 | `codexArgs` | `""` | Extra CLI flags passed to Codex on every call |
 | `geminiArgs` | `""` | Extra CLI flags passed to Gemini on every call |
+| `grokArgs` | `""` | Extra CLI flags passed to Grok on every call (e.g. `--always-approve`) |
 | `agentTimeout` | `120` | Per-agent timeout in seconds for @all parallel execution |
 | `showThinking` | `true` | Show real-time thinking and tool activity lines |
 | `workerModelOverride` | `""` | Separate model for @worker (e.g. `haiku` while @claude uses `opus`) |
